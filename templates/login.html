@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Login – Smart Reminder</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body class="auth-body">
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+
+  <div class="auth-wrapper">
+
+    <!-- Left panel -->
+    <div class="auth-left">
+      <div class="auth-brand"><i class="fa-solid fa-bell"></i> SmartRemind</div>
+      <h2>Welcome Back!</h2>
+      <p>Sign in to manage all your reminders in one place.</p>
+      <div class="auth-features">
+        <div><i class="fa fa-check-circle"></i> Browser notifications</div>
+        <div><i class="fa fa-check-circle"></i> 1-day advance alerts</div>
+        <div><i class="fa fa-check-circle"></i> 4 reminder categories</div>
+      </div>
+    </div>
+
+    <!-- Right panel (form) -->
+    <div class="auth-card">
+      <h3>Sign In</h3>
+      <p class="auth-sub">Enter your credentials to continue</p>
+
+      {% if error %}
+      <div class="auth-error"><i class="fa fa-triangle-exclamation"></i> {{ error }}</div>
+      {% endif %}
+
+      <form method="POST" action="/login">
+
+        <div class="field-block">
+          <label for="username">Username</label>
+          <div class="input-wrap">
+            <i class="fa fa-user"></i>
+            <input type="text" id="username" name="username" placeholder="Enter your username" required autocomplete="off"/>
+          </div>
+        </div>
+
+        <div class="field-block">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <i class="fa fa-lock"></i>
+            <input type="password" id="password" name="password" placeholder="Enter your password" required/>
+            <button type="button" class="eye-btn" onclick="togglePwd()"><i class="fa fa-eye" id="eye-icon"></i></button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit">Sign In <i class="fa fa-arrow-right"></i></button>
+      </form>
+
+      <p class="auth-link">Don't have an account? <a href="/register">Create one</a></p>
+    </div>
+
+  </div>
+
+  <script>
+    function togglePwd(){
+      const inp = document.getElementById('password');
+      const ico = document.getElementById('eye-icon');
+      if(inp.type==='password'){inp.type='text';ico.className='fa fa-eye-slash';}
+      else{inp.type='password';ico.className='fa fa-eye';}
+    }
+  </script>
+</body>
+</html>

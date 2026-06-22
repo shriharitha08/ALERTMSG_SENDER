@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Dashboard – Smart Reminder</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body class="dash-body">
+
+<!-- ── Sidebar ──────────────────────────────────────────────────────────── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <i class="fa-solid fa-bell"></i>
+    <span class="logo-text">SmartRemind</span>
+  </div>
+  <nav class="sidebar-nav">
+    <button class="nav-btn active" data-type="expiry" onclick="loadDash(this)">
+      <i class="fa-solid fa-box-open"></i><span>Expiry Date</span>
+    </button>
+    <button class="nav-btn" data-type="bill" onclick="loadDash(this)">
+      <i class="fa-solid fa-credit-card"></i><span>Bill Payment</span>
+    </button>
+    <button class="nav-btn" data-type="medicine" onclick="loadDash(this)">
+      <i class="fa-solid fa-pills"></i><span>Medicine</span>
+    </button>
+    <button class="nav-btn" data-type="event" onclick="loadDash(this)">
+      <i class="fa-solid fa-calendar-star"></i><span>Event</span>
+    </button>
+  </nav>
+</aside>
+
+<!-- ── Main ─────────────────────────────────────────────────────────────── -->
+<div class="main-wrap" id="main-wrap">
+
+  <!-- Top Navbar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="sidebar-toggle" onclick="toggleSidebar()"><i class="fa fa-bars"></i></button>
+      <span class="topbar-title" id="section-title">📦 Expiry Date Reminder</span>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <i class="fa fa-search"></i>
+        <input type="text" id="search-input" placeholder="Search reminders…" oninput="searchReminders()"/>
+      </div>
+      <div class="user-pill">
+        <i class="fa fa-circle-user"></i>
+        <span>{{ user }}</span>
+      </div>
+      <a href="/logout" class="btn-logout" title="Logout"><i class="fa fa-right-from-bracket"></i></a>
+    </div>
+  </header>
+
+  <!-- Content -->
+  <main class="main-content">
+    <div class="content-header">
+      <div class="stats-row" id="stats-row"></div>
+      <button class="btn-add" onclick="openForm()">
+        <i class="fa fa-plus"></i> Add Reminder
+      </button>
+    </div>
+    <div id="reminders-grid" class="reminders-grid">
+      <div class="loader"><i class="fa fa-spinner fa-spin"></i></div>
+    </div>
+  </main>
+</div>
+
+<!-- ── Add Form Modal ────────────────────────────────────────────────────── -->
+<div id="form-modal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3><i class="fa fa-bell"></i> New Reminder</h3>
+      <button class="modal-close" onclick="closeForm()"><i class="fa fa-xmark"></i></button>
+    </div>
+    <form id="reminder-form" enctype="multipart/form-data">
+      <label>Title <span class="req">*</span></label>
+      <input type="text" id="f-title" name="title" placeholder="e.g. Passport Expiry" required/>
+
+      <label>Description</label>
+      <textarea id="f-desc" name="description" rows="2" placeholder="Optional details…"></textarea>
+
+      <div class="form-row">
+        <div>
+          <label>Date <span class="req">*</span></label>
+          <input type="date" id="f-date" name="date" required/>
+        </div>
+        <div>
+          <label>Time</label>
+          <input type="time" id="f-time" name="time"/>
+        </div>
+      </div>
+
+      <label>Attach File <span class="hint">(jpg / png / txt)</span></label>
+      <div class="file-drop" id="file-drop" onclick="document.getElementById('f-file').click()">
+        <i class="fa fa-cloud-arrow-up"></i>
+        <span id="file-label">Click to upload or drag & drop</span>
+        <input type="file" id="f-file" name="file" accept=".jpg,.jpeg,.png,.txt" style="display:none" onchange="previewFile(this)"/>
+      </div>
+      <div id="file-preview"></div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" onclick="closeForm()">Cancel</button>
+        <button type="button" class="btn-primary" onclick="confirmSubmit()">
+          <i class="fa fa-bell"></i> Set Reminder
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── Confirm Modal ─────────────────────────────────────────────────────── -->
+<div id="confirm-modal" class="modal hidden">
+  <div class="modal-box small">
+    <div class="confirm-icon"><i class="fa fa-bell fa-bounce"></i></div>
+    <h3>Set this notification?</h3>
+    <p id="confirm-text"></p>
+    <div class="form-actions center">
+      <button class="btn-secondary" onclick="closeConfirm()">NO</button>
+      <button class="btn-primary"   onclick="submitReminder()">YES, SET IT</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Edit Modal ────────────────────────────────────────────────────────── -->
+<div id="edit-modal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3><i class="fa fa-pen"></i> Edit Reminder</h3>
+      <button class="modal-close" onclick="closeEdit()"><i class="fa fa-xmark"></i></button>
+    </div>
+    <input type="hidden" id="e-id"/>
+    <label>Title</label>
+    <input type="text" id="e-title"/>
+    <label>Description</label>
+    <textarea id="e-desc" rows="2"></textarea>
+    <div class="form-row">
+      <div><label>Date</label><input type="date" id="e-date"/></div>
+      <div><label>Time</label><input type="time" id="e-time"/></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-secondary" onclick="closeEdit()">Cancel</button>
+      <button class="btn-primary"   onclick="saveEdit()"><i class="fa fa-floppy-disk"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast ─────────────────────────────────────────────────────────────── -->
+<div id="toast" class="toast hidden"></div>
+
+<!-- ── Service Worker Registration ──────────────────────────────────────── -->
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/static/js/sw.js').catch(() => {});
+}
+</script>
+<script src="/static/js/dashboard.js"></script>
+</body>
+</html>
